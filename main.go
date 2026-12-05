@@ -114,11 +114,16 @@ func main() {
 	}
 
 	os.MkdirAll(CACHE_DIR, 0755)
+	trigger := &speaker.RuneCountTextChunkTrigger{Threshold: maxChunkRunes}
 	narrator := &speaker.ChunkedNarrationGenerator{
 		Handler: handler,
-		Chunker: speaker.NewRecursiveTextChunker(
-			&speaker.RuneCountTextChunkTrigger{Threshold: maxChunkRunes},
-			chunkers,
+		Chunker: speaker.NewAccumulatingTextChunker(
+			trigger,
+			speaker.NewRecursiveTextChunker(
+				trigger,
+				chunkers,
+			),
+			ChunkDelimiters[0],
 		),
 		CacheDir: CACHE_DIR,
 	}
