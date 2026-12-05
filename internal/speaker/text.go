@@ -71,6 +71,57 @@ func NewRecursiveTextChunker(
 	return rc
 }
 
+type AccumulatingTextChunker struct {
+	inner     TextChunker
+	trigger   TextChunkTrigger
+	delimiter string
+}
+
+func (c *AccumulatingTextChunker) Chunk(text string) iter.Seq[string] {
+	return func(yield func(string) bool) {
+		var buf string
+
+		for p := range c.inner.Chunk(text) {
+			if buf == "" {
+				buf = p
+				continue
+			}
+
+			next := buf + c.delimiter + p
+			if c.trigger.ShouldChunk(next) {
+				if !yield(buf) {
+					return
+				}
+
+				buf = p
+			} else {
+				buf = next
+			}
+		}
+
+		if buf != "" {
+			if !yield(buf) {
+				return
+			}
+		}
+	}
+}
+
+// Ensure TextChunker implementation
+var _ TextChunker = new(AccumulatingTextChunker)
+
+func NewAccumulatingTextChunker(
+	trigger TextChunkTrigger,
+	chunker TextChunker,
+	delimiter string,
+) *AccumulatingTextChunker {
+	return &AccumulatingTextChunker{
+		trigger:   trigger,
+		inner:     chunker,
+		delimiter: delimiter,
+	}
+}
+
 // Helpers
 type TextChunkTrigger interface {
 	ShouldChunk(text string) bool
