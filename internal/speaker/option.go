@@ -5,12 +5,12 @@ import (
 )
 
 const DEFAULT_SPEAKER_ID int = 3 // ずんだもん (ノーマル)
-const DEFAULT_PHONEME_LENGTH float32 = 0.5
+const DEFAULT_PAUSE_LENGTH float32 = 0.5
 
 type NarrateOptions struct {
-	SpeakerId     int
-	PhonemeLength float32
-	Encoding      pb.AudioEncoding
+	SpeakerId   int
+	PauseLength float32
+	Encoding    pb.AudioEncoding
 }
 
 type NarrateOption func(opt *NarrateOptions)
@@ -25,15 +25,15 @@ func WithEncoding(encoding pb.AudioEncoding) NarrateOption {
 		opt.Encoding = encoding
 	}
 }
-func WithPhonemeLength(length float32) NarrateOption {
+func WithPauseLength(length float32) NarrateOption {
 	return func(opt *NarrateOptions) {
-		opt.PhonemeLength = length
+		opt.PauseLength = length
 	}
 }
 
 func newNarrateOptions() *NarrateOptions {
 	return &NarrateOptions{
-		SpeakerId:     DEFAULT_SPEAKER_ID,
-		PhonemeLength: DEFAULT_PHONEME_LENGTH,
+		SpeakerId:   DEFAULT_SPEAKER_ID,
+		PauseLength: DEFAULT_PAUSE_LENGTH,
 	}
 }

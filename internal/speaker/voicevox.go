@@ -49,7 +49,7 @@ func (h *HttpVoiceVoxHandler) Narrate(
 	}
 
 	req := aq.JSON200
-	req.PostPhonemeLength = options.PhonemeLength
+	req.PauseLength = &options.PauseLength
 	sp := &voicevox.SynthesisParams{
 		Speaker: options.SpeakerId,
 	}
