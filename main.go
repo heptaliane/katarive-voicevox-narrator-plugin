@@ -123,7 +123,7 @@ func main() {
 				trigger,
 				chunkers,
 			),
-			ChunkDelimiters[0],
+			"。",
 		),
 		CacheDir: CACHE_DIR,
 	}
